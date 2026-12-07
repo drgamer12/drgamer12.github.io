@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DR Gamer - PS4 [5.05] 7.00 - 14.02 FW GoldHEN Host</title>
+<style>
+    :root {
+        --bg:           #07090E;
+        --panel:        #0D111A;
+        --card:         #111724;
+        --gold:         #F5C542;
+        --gold-dark:    #B88218;
+        --gold-glow:    rgba(245, 197, 66, 0.38);
+        --cyan:         #00CFFF;
+        --cyan-soft:    #38BDF8;
+        --cyan-glow:    rgba(0, 207, 255, 0.38);
+        --success:      #00E676;
+        --error:        #FF5252;
+        --text:         #E6F1FF;
+        --text-muted:   #7E95B3;
+    }
+
+    *, *::before, *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    html, body {
+        height: 100%;
+        overflow: hidden;
+    }
+
+    body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background-color: var(--bg);
+        background-image:
+            radial-gradient(ellipse 75% 55% at 15% 0%, rgba(245, 197, 66, 0.14) 0%, transparent 60%),
+            radial-gradient(ellipse 75% 55% at 85% 100%, rgba(0, 207, 255, 0.14) 0%, transparent 60%),
+            linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+        background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        position: relative;
+    }
+
+    /* Subtle CRT / TV scanlines */
+    body::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background: repeating-linear-gradient(
+            0deg,
+            transparent 0px,
+            transparent 2px,
+            rgba(0, 0, 0, 0.18) 2px,
+            rgba(0, 0, 0, 0.18) 3px
+        );
+        pointer-events: none;
+        z-index: 9999;
+    }
+
+    /* ═══ ANIMATED GOLD & CYAN BORDER ═══ */
+    @keyframes border-flow {
+        0%   { background-position: 0% 50%; }
+        50%  { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    .frame-shell {
+        width: 100%;
+        max-width: 960px;
+        height: calc(100vh - 36px);
+        padding: 2px;
+        border-radius: 16px;
+        background: linear-gradient(
+            120deg,
+            #9E6B14,
+            #F5C542,
+            #FFE58F,
+            #00CFFF,
+            #0077B6,
+            #F5C542,
+            #9E6B14
+        );
+        background-size: 300% 300%;
+        animation: border-flow 6s ease infinite;
+        box-shadow:
+            0 0 30px rgba(245, 197, 66, 0.22),
+            0 0 60px rgba(0, 207, 255, 0.18),
+            0 28px 70px rgba(0, 0, 0, 0.85);
+        display: flex;
+        flex-direction: column;
+        z-index: 1;
+    }
+
+    .shell {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: var(--panel);
+        border-radius: 14px;
+        overflow: hidden;
+        min-height: 0;
+    }
+
+    /* ── TOPBAR / BRAND HERO ─────────────── */
+    .topbar {
+        background: linear-gradient(135deg, #121826 0%, #0A0E17 60%, #101928 100%);
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+        position: relative;
+        border-bottom: 1px solid rgba(245, 197, 66, 0.28);
+    }
+
+    .topbar::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 15%;
+        right: 15%;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--gold), var(--cyan), transparent);
+    }
+
+    .brand {
+        display: flex;
+        align-items: center;
+    }
+
+    .logo-ring {
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        padding: 2px;
+        background: linear-gradient(135deg, var(--gold), var(--cyan));
+        box-shadow: 0 0 20px var(--gold-glow), 0 0 12px var(--cyan-glow);
+        margin-right: 14px;
+        flex-shrink: 0;
+        animation: logo-breathe 3.2s ease-in-out infinite;
+    }
+
+    @keyframes logo-breathe {
+        0%, 100% { box-shadow: 0 0 16px rgba(245, 197, 66, 0.30), 0 0 10px rgba(0, 207, 255, 0.20); }
+        50%       { box-shadow: 0 0 28px rgba(245, 197, 66, 0.60), 0 0 22px rgba(0, 207, 255, 0.45); }
+    }
+
+    .brand-logo {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        display: block;
+        background: #0B0E15;
+    }
+
+    .brand-title-row {
+        display: flex;
+        align-items: center;
+    }
+
+    .brand-name {
+        font-size: 1.2rem;
+        font-weight: 900;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        color: #FFFFFF;
+        text-shadow: 0 0 16px rgba(245, 197, 66, 0.35);
+    }
+
+    .brand-name span {
+        color: var(--gold);
+    }
+
+    .brand-sub {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--cyan-soft);
+        margin-top: 4px;
+        letter-spacing: 2px;
+    }
+
+    .topbar-right {
+        display: flex;
+        align-items: center;
+    }
+
+    .badge-fw {
+        font-size: 0.70rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        color: var(--cyan);
+        border: 1px solid rgba(0, 207, 255, 0.40);
+        background: rgba(0, 207, 255, 0.08);
+        padding: 5px 11px;
+        border-radius: 6px;
+        margin-right: 8px;
+        text-shadow: 0 0 8px var(--cyan-glow);
+    }
+
+    .badge-goldhen {
+        font-size: 0.70rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        color: #090C12;
+        background: linear-gradient(135deg, #FFE082, var(--gold));
+        padding: 5px 12px;
+        border-radius: 6px;
+        box-shadow: 0 0 14px var(--gold-glow);
+    }
+
+    /* ── MAIN WORKSPACE ──────────────────── */
+    #wrap {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        background: linear-gradient(180deg, #0B101B 0%, #070A12 100%);
+        padding: 16px 20px 14px;
+        position: relative;
+    }
+
+    /* ── SHOP INFO CARDS ─────────────────── */
+    .shop-info {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-gap: 12px;
+        gap: 12px;
+        direction: rtl;
+        flex-shrink: 0;
+    }
+
+    .info-card {
+        background: linear-gradient(145deg, rgba(20, 27, 42, 0.92), rgba(12, 16, 26, 0.95));
+        border: 1px solid rgba(245, 197, 66, 0.22);
+        border-right: 3px solid var(--gold);
+        border-radius: 10px;
+        padding: 11px 15px;
+        min-width: 0;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .info-card.cyan-accent {
+        border-color: rgba(0, 207, 255, 0.24);
+        border-right: 3px solid var(--cyan);
+    }
+
+    .info-card.full-span {
+        grid-column: 1 / -1;
+    }
+
+    .info-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 5px;
+    }
+
+    .info-icon {
+        width: 18px;
+        height: 18px;
+        margin-left: 8px;
+        flex-shrink: 0;
+    }
+
+    .info-label {
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        color: var(--gold);
+    }
+
+    .info-card.cyan-accent .info-label {
+        color: var(--cyan);
+    }
+
+    .info-value {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: #FFFFFF;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+    /* ── EXPLOIT STATUS BAR (#msgs) ──────── */
+    .status-box {
+        grid-column: 1 / -1;
+        background: rgba(8, 12, 20, 0.92);
+        border: 1px solid rgba(0, 207, 255, 0.30);
+        border-radius: 10px;
+        padding: 12px 16px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: inset 0 0 20px rgba(0, 207, 255, 0.06);
+    }
+
+    /* HUD corner brackets */
+    .status-box::before,
+    .status-box::after {
+        content: '';
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        border-color: var(--gold);
+        border-style: solid;
+    }
+
+    .status-box::before {
+        top: -1px;
+        left: -1px;
+        border-width: 2px 0 0 2px;
+        border-radius: 10px 0 0 0;
+    }
+
+    .status-box::after {
+        bottom: -1px;
+        right: -1px;
+        border-width: 0 2px 2px 0;
+        border-radius: 0 0 10px 0;
+    }
+
+    #msgs {
+        font-size: 1.08rem;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        color: var(--gold);
+        text-shadow: 0 0 16px var(--gold-glow);
+        text-align: center;
+        line-height: 1.4;
+    }
+
+    #msgs.ok {
+        color: var(--success);
+        text-shadow: 0 0 18px rgba(0, 230, 118, 0.50);
+    }
+
+    #msgs.bad {
+        color: var(--error);
+        text-shadow: 0 0 18px rgba(255, 82, 82, 0.55);
+    }
+
+    #msgs.warn {
+        color: var(--gold);
+        text-shadow: 0 0 18px var(--gold-glow);
+        animation: status-pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes status-pulse {
+        0%, 100% { opacity: 1; }
+        50%       { opacity: 0.45; }
+    }
+
+    /* ── SOCIAL CONSOLE PANEL ────────────── */
+    .console-wrap {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        margin-top: 12px;
+    }
+
+    .console-bar {
+        background: linear-gradient(90deg, rgba(245, 197, 66, 0.12), rgba(0, 207, 255, 0.12));
+        border: 1px solid rgba(245, 197, 66, 0.26);
+        border-bottom: none;
+        border-radius: 10px 10px 0 0;
+        padding: 8px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .console-title {
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        color: #FFFFFF;
+        text-shadow: 0 0 10px rgba(245, 197, 66, 0.35);
+    }
+
+    #out {
+        flex: 1;
+        min-height: 0;
+        background: rgba(9, 13, 22, 0.78);
+        border: 1px solid rgba(245, 197, 66, 0.22);
+        border-radius: 0 0 10px 10px;
+        padding: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow-y: auto;
+    }
+
+    .social-text {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    .social-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        background: rgba(17, 23, 36, 0.92);
+        border: 1px solid rgba(0, 207, 255, 0.24);
+        border-radius: 10px;
+        padding: 10px 22px;
+        margin: 6px 14px;
+        min-width: 170px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .social-head {
+        display: flex;
+        align-items: center;
+        margin-bottom: 7px;
+    }
+
+    .social-head svg {
+        width: 16px;
+        height: 16px;
+        margin-left: 6px;
+    }
+
+    .social-label {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--gold);
+        letter-spacing: 0.5px;
+    }
+
+    .social-item span {
+        padding: 4px 14px;
+        border: 1px solid rgba(0, 207, 255, 0.32);
+        border-radius: 6px;
+        background: rgba(0, 207, 255, 0.07);
+        color: #FFFFFF;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-shadow: 0 0 8px var(--cyan-glow);
+    }
+
+    /* ── RESPONSIVE ──────────────────────── */
+    @media (max-width: 560px) {
+        body { padding: 10px; }
+        .topbar { padding: 10px 14px; }
+        .logo-ring { width: 46px; height: 46px; }
+        .brand-name { font-size: 0.95rem; }
+        #wrap { padding: 12px; }
+        .shop-info { grid-template-columns: 1fr; }
+        .social-item { min-width: 140px; margin: 5px 8px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="frame-shell">
+  <div class="shell">
+
+    <header class="topbar">
+        <div class="brand">
+            <div class="logo-ring">
+                <img src="../logo.png" onerror="this.onerror=null;this.src='logo.png';" alt="DR Gamer Logo" class="brand-logo">
+            </div>
+            <div>
+                <div class="brand-title-row">
+                    <div class="brand-name"><span>DR</span> GAMER PS4 JAILBREAK</div>
+                </div>
+                <div class="brand-sub" dir="ltr">0788698845</div>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <div class="badge-fw">FW 5.05 • 7.00–14.02</div>
+            <div class="badge-goldhen">GOLDHEN</div>
+        </div>
+    </header>
+
+    <div id="wrap">
+
+        <!-- معلومات المحل -->
+        <div class="shop-info">
+            <div class="info-card">
+                <div class="info-header">
+                    <svg class="info-icon" viewBox="0 0 24 24" fill="none">
+                        <path d="M6 9H18L19 17C19 18.6569 17.6569 20 16 20C14.8 20 13.7 19.3 13.2 18.2H10.8C10.3 19.3 9.2 20 8 20C6.34315 20 5 18.6569 5 17L6 9Z" stroke="#F5C542" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M9 13H11M10 12V14M15 13H15.01" stroke="#00CFFF" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <div class="info-label">اسم المحل</div>
+                </div>
+                <div class="info-value">DR Gamer</div>
+            </div>
+
+            <div class="info-card cyan-accent">
+                <div class="info-header">
+                    <svg class="info-icon" viewBox="0 0 24 24" fill="none">
+                        <path d="M22 16.92V19.92C22 20.48 21.56 20.93 21 20.97C20.61 21 20.22 21.02 19.83 21.02C10.54 21.02 3 13.48 3 4.19C3 3.8 3.02 3.41 3.05 3.02C3.09 2.46 3.54 2.02 4.1 2.02H7.1C7.6 2.02 8.03 2.39 8.1 2.89C8.22 3.82 8.45 4.72 8.78 5.58C8.93 5.97 8.82 6.41 8.51 6.7L7.09 8.12C8.56 10.84 10.8 13.08 13.52 14.55L14.94 13.13C15.23 12.82 15.67 12.71 16.06 12.86C16.92 13.19 17.82 13.42 18.75 13.54C19.25 13.61 19.62 14.04 19.62 14.54V16.92H22Z" stroke="#00CFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <div class="info-label">رقم الهاتف</div>
+                </div>
+                <div class="info-value" dir="ltr">0788698845</div>
+            </div>
+
+            <div class="info-card full-span">
+                <div class="info-header">
+                    <svg class="info-icon" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 21C16 17 19 13.4183 19 9C19 5.13401 15.866 2 12 2C8.13401 2 5 5.13401 5 9C5 13.4183 8 17 12 21Z" stroke="#F5C542" stroke-width="2"/>
+                        <circle cx="12" cy="9" r="2.5" stroke="#00CFFF" stroke-width="2"/>
+                    </svg>
+                    <div class="info-label">موقع المحل</div>
+                </div>
+                <div class="info-value">عمان - ابو علندا - مقابل أفران رمانة</div>
+            </div>
+
+            <!-- حالة التهكير (نفس id=msgs لسكربتات g2all) -->
+            <div class="status-box">
+                <div id="msgs" class="warn" dir="auto">Loading GoldHEN v2.4b18.14... Please Wait</div>
+            </div>
+        </div>
+
+        <!-- صندوق السوشيال ميديا -->
+        <div class="console-wrap">
+            <div class="console-bar">
+                <span class="console-title">لاتنسى تتابعنا ليصلك كل جديد</span>
+            </div>
+            <div id="out">
+                <div class="social-text" dir="rtl">
+                    <div class="social-item">
+                        <div class="social-head">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M14 9H17V6H14C11.7909 6 10 7.79086 10 10V12H7V15H10V21H13V15H16L17 12H13V10C13 9.44772 13.4477 9 14 9Z" stroke="#00CFFF" stroke-width="2" stroke-linejoin="round"/>
+                            </svg>
+                            <div class="social-label">فيسبوك</div>
+                        </div>
+                        <span>DR Gamer</span>
+                    </div>
+
+                    <div class="social-item">
+                        <div class="social-head">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <rect x="3" y="3" width="18" height="18" rx="5" stroke="#F5C542" stroke-width="2"/>
+                                <circle cx="12" cy="12" r="4" stroke="#00CFFF" stroke-width="2"/>
+                                <circle cx="17.5" cy="6.5" r="1" fill="#F5C542"/>
+                            </svg>
+                            <div class="social-label">إنستقرام</div>
+                        </div>
+                        <span>DR.Gamer</span>
+                    </div>
+
+                    <div class="social-item">
+                        <div class="social-head">
+                            <svg viewBox="0 0 24 24" fill="none">
+                                <path d="M20 11.5C20 15.9183 16.4183 19.5 12 19.5C10.55 19.5 9.19 19.11 8.02 18.43L4 19.5L5.07 15.48C4.39 14.31 4 12.95 4 11.5C4 7.08172 7.58172 3.5 12 3.5C16.4183 3.5 20 7.08172 20 11.5Z" stroke="#00E676" stroke-width="2" stroke-linejoin="round"/>
+                            </svg>
+                            <div class="social-label">واتساب</div>
+                        </div>
+                        <span dir="ltr">0788698845</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+var msgs = document.getElementById("msgs");
+var uaFull = navigator.userAgent;
+var match = uaFull.match(/PlayStation 4[ /]([\d.]+)/i);
+var isPS4 = match !== null;
+var fwVersion = isPS4 ? match[1] : "Unknown";
+var fwNum = parseFloat(fwVersion);
+
+function onScriptError() {
+    msgs.className = "bad";
+    msgs.innerHTML = "Content not Found! - Clear Browser Data and Re-Install Cache ...";
+}
+
+if (!isPS4) {
+    msgs.className = "bad";
+    msgs.innerHTML = "⚠️ هذه الصفحة مخصصة فقط للبلايستيشن 4 (5.05 / 7.00 - 14.02)";
+} else {
+    if (window.applicationCache && window.applicationCache.status == '0') {
+        if (fwNum == 5.05 || fwNum == 5.07) {
+            window.location.replace("cache505.html");
+        } else if (fwNum >= 7.00 && fwNum <= 8.52) {
+            window.location.replace("cache700.html");
+        } else if (fwNum >= 9.00 && fwNum <= 9.60) {
+            window.location.replace("cache900.html");
+        } else if (fwNum >= 10.00 && fwNum <= 11.02) {
+            window.location.replace("cachecss.html");
+        } else if (fwNum >= 11.50 && fwNum <= 14.02) {
+            window.location.replace("cacheslopkit.html");
+        } else {
+            msgs.className = "bad";
+            msgs.innerHTML = 'Unsupported Firmware: <span style="color: #FF5252;">' + fwVersion + '</span>';
+        }
+    } else {
+        if (fwNum == 5.05 || fwNum == 5.07) {
+            var script = document.createElement('script');
+            script.src = "505/exploit.js";
+            script.onerror = onScriptError;
+            document.head.appendChild(script);
+        }
+        else if (fwNum >= 7.00 && fwNum <= 8.52) {
+            var script = document.createElement('script');
+            script.type = 'module';
+            script.src = "700/alert.js";
+            script.onerror = onScriptError;
+            document.head.appendChild(script);
+        }
+        else if (fwNum >= 9.00 && fwNum <= 9.60) {
+            var script = document.createElement('script');
+            script.type = 'module';
+            script.src = "900/alert.js";
+            script.onerror = onScriptError;
+            document.head.appendChild(script);
+        }
+        else if (fwNum >= 10.00 && fwNum <= 11.02) {
+            var script = document.createElement('script');
+            script.src = "css/main.js";
+            script.onerror = onScriptError;
+            script.onload = function () {
+                setTimeout(function () {
+                    doJb();
+                }, 500);
+            };
+            document.head.appendChild(script);
+        }
+        else if (fwNum == 11.50 || fwNum == 11.52) {
+            var script = document.createElement('script');
+            script.type = 'module';
+            script.src = "slopkit/chain_lapse.js";
+            script.onerror = onScriptError;
+            document.head.appendChild(script);
+        }
+        else if (fwNum >= 12.00 && fwNum <= 14.02) {
+            var script = document.createElement('script');
+            script.type = 'module';
+            script.src = "slopkit/jb.js";
+            script.onerror = onScriptError;
+            document.head.appendChild(script);
+        }
+    }
+}
+</script>
+</body>
+</html>
